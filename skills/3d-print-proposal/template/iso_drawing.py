@@ -24,7 +24,7 @@ auto_svg(stl, title, feats=(), notes=(), unk=(), res=()) -> inline <svg>
            dict(v="Front", d="v", a=4, b=10, ref=17, side="right", lvl=1)]     # slot depth: from its floor (z=4) to the top (z=10)
     notes=[("Slot fits", "12.4 clearance", 2)]   # § 2 links to the unknowns row
 """
-import struct
+import struct, textwrap
 from pathlib import Path
 import numpy as np
 
@@ -179,13 +179,28 @@ def auto_svg(path, title="", feats=(), notes=(), unk=(), res=(), material="PETG"
     yb = pos["Top"][1] + hpx["Top"] + 38 + (off(lv("Top", ("below",))) if below_top else 0)
     if notes:
         o.append(f'<text class="b" x="20" y="{yb:.0f}" style="font-size:11px">Further dimensions and notes (mm)</text>')
-        half = (len(notes) + 1) // 2
+        # two columns while every note is short; otherwise one full-width column. Long values wrap, nothing runs off the sheet.
+        CH = 6.5                                           # px per character (mono) at 10.5 px, rounded up so nothing runs off the sheet
+        two = all(len(lab) + len(str(val)) + 6 <= 400 / CH for lab, val, n in notes)
+        cap = int((400 if two else 810) / CH)
+        half = (len(notes) + 1) // 2 if two else len(notes)
+        ycol, rows = [yb + 16, yb + 16], 0
         for i, (lab, val, n) in enumerate(notes):
-            cx, cy = (20 if i < half else 440), yb + 16 + 15 * (i % half)
+            col = 0 if (not two or i < half) else 1
+            cx, cy = (20 if col == 0 else 440), ycol[col]
             cls = "b" if n is None else ("b ok-t" if n in res else "b unk-t")
-            t = f'<text x="{cx}" y="{cy:.0f}" style="font-size:10.5px">{lab}: <tspan class="{cls}">{val}</tspan>{f" §{n}" if n is not None else ""}</text>'
-            o.append(f'<a href="#q{n}">{t}</a>' if n is not None else t)
-        yb += 16 + 15 * half + 6
+            suffix = f" §{n}" if n is not None else ""
+            prefix = f"{lab}: "
+            lines = textwrap.wrap(str(val) + suffix, width=max(20, cap - len(prefix)), break_long_words=True) or [""]
+            if len(lines) > 1:                              # continuation lines are indented under the value
+                lines = [lines[0]] + textwrap.wrap(" ".join(lines[1:]), width=max(20, cap - 2), break_long_words=True)
+            for j, ln in enumerate(lines):
+                if j == 0: t = f'<text x="{cx}" y="{cy:.0f}" style="font-size:10.5px">{prefix}<tspan class="{cls}">{ln}</tspan></text>'
+                else: t = f'<text x="{cx + 12}" y="{cy:.0f}" style="font-size:10.5px"><tspan class="{cls}">{ln}</tspan></text>'
+                o.append(f'<a href="#q{n}">{t}</a>' if n is not None else t)
+                cy += 13 if j < len(lines) - 1 else 15
+            ycol[col] = cy
+        yb = max(ycol) + 2
 
     # title block (ISO 7200, simplified) in a frame (ISO 5457), projection symbol (ISO 5456-2)
     tb_y, tb_h = yb + 10, 62

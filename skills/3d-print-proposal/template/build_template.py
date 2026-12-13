@@ -79,8 +79,8 @@ OPEN = [(1, "Piano hole depth", "HOLE_DEPTH", "30", "Fit coupon", None),
         (3, "Jaw crush-rib fit", "CRUSH", "0.5", "Printed and tried", "0.5")]
 orow = ""
 for n, item, var, assumed, how, final in OPEN:
-    if final: orow += f'<tr class="done"><td>§{n}</td><td>{item}<span class="v">{var}</span></td><td>{final}</td><td>Resolved</td></tr>'
-    else: orow += f'<tr><td><a class="amb" href="#s-open">§{n}</a></td><td>{item}<span class="v">{var}</span></td><td class="amb">{assumed}</td><td>{how}</td></tr>'
+    if final: orow += f'<tr class="done" id="q{n}"><td>§{n}</td><td>{item}<span class="v">{var}</span></td><td>{final}</td><td>Resolved</td></tr>'
+    else: orow += f'<tr id="q{n}"><td><a class="amb" href="#q{n}">§{n}</a></td><td>{item}<span class="v">{var}</span></td><td class="amb">{assumed}</td><td>{how}</td></tr>'
 
 # ---------- test pieces: one real feature at design size, as few as possible; grams from a slice ----------
 TESTS = [("Fit coupon", "20 mm slice of the bolt ledge and one mini seam key", [1], MS / "tests" / "fit_coupon.stl")]

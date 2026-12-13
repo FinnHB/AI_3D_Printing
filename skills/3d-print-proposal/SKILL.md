@@ -23,7 +23,7 @@ Paths: `T` = `${CLAUDE_SKILL_DIR}/template` (the scripts and page template shipp
       }
       ```
       If `detect` found a venv python, add `"python": "<that path>"` to the config. With no Bambu Studio, use `"slicer": {"type": "none"}`. Then estimates are rough and the proposal says so. Tell the user they can install Bambu Studio and re-run setup for real estimates.
-   4. If `numpy` or `cadquery` is missing for that interpreter, offer to create a project venv (`python3 -m venv .venv && .venv/bin/pip install -r <plugin>/requirements.txt`, where requirements.txt sits two folders above `T`) and set `python` in the config to it. The drawings need `numpy`; designing needs `cadquery`. `pillow` and `trimesh` are recommended, not required.
+   4. If `numpy` or `cadquery` is missing for that interpreter, offer to create a project venv (`python3 -m venv .venv`, then `.venv/bin/pip install numpy pillow trimesh cadquery`; on Windows use `.venv\Scripts\pip`) and set `python` in the config to it. The drawings need `numpy`; designing needs `cadquery`. `pillow` and `trimesh` are recommended, not required.
    5. Tell the user the config path and that they can edit it by hand, or delete it to run setup again.
 
 ## Workflow
@@ -40,8 +40,9 @@ Reference files in `T` (read, copy from, never copy example wording):
 - `slice_estimate.py`: plate count, print time and grams (Bambu Studio CLI when configured, otherwise flagged rough).
 - `iso_drawing.py`: the ISO drawing generator.
 - `render_lib.py`: renders the hero and step images from STLs.
+- `check_proposal.py`: optional headless-browser check of the finished page.
 - `config.py`: reads and writes the user config.
-- `${CLAUDE_SKILL_DIR}/../../examples/piano_riser/proposal.html`: a finished proposal (three more beside it). Open one to see the target look, and its `stl/` and `tests/` folders for the matching files. If the skill was copied to `~/.claude/skills/` without the examples, skip this.
+- `${CLAUDE_SKILL_DIR}/../../examples/glasses/proposal.html`: a finished proposal (three more beside it). Open one to see the target look, and its `stl/` and `tests/` folders for the matching files. If the skill was copied to `~/.claude/skills/` without the examples, skip this.
 
 ## Design principles: minimal, blueprint-like
 - **Fewer words.** One short line per idea. No captions, hints, eyebrows, repeated notes, badges. If a fact is already in a table or drawing, do not say it again.
@@ -103,6 +104,6 @@ Rules:
 - Generic: no references to other projects' scripts or wording in the output; the proposal must stand alone.
 - Models are parametric CadQuery; STLs in `stl/`, within the configured build volume.
 - Test pieces do not need a drawing; they are one small copy of a feature already drawn on its part.
-- If a headless browser is available (e.g. Playwright's Chromium), screenshot the finished page, including the Drawing tab, to check it; otherwise say the page was not viewed.
+- Check the finished page with `PY T/check_proposal.py <proposal.html> --shots <dir>` when Playwright is installed (offer `pip install playwright && playwright install chromium` once). It flags drawing text past the frame, overlapping labels and a missing 3D view, and saves screenshots to look at. Without it, say the page was not viewed.
 - Check the finished page: every part has an uncut drawing, § references resolve, assembly images match text, the subtitle is one line, no grid background, no colour other than amber.
 - If unsure about the template, ask the user; they iterate on it with you.
