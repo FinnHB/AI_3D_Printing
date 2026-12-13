@@ -1,0 +1,11 @@
+{
+  "name": "3d-print-proposal",
+  "owner": { "name": "FinnHB" },
+  "plugins": [
+    {
+      "name": "3d-print-proposal",
+      "source": "./",
+      "description": "Printer setup, print-expert audit and HTML proposal workflow for 3D-printed designs."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "3d-print-proposal",
+  "description": "Design a 3D print the careful way: first-run printer setup, parametric CadQuery model, a print-expert audit (orientation, overhangs, strength, filament savings), and a minimal HTML proposal with a real print estimate, ISO drawings, test piece and verification table.",
+  "version": "0.1.0",
+  "keywords": [
+    "3d-printing",
+    "cadquery",
+    "fdm",
+    "bambu-lab",
+    "proposal"
+  ],
+  "author": {
+    "name": "FinnHB"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/FinnHB/AI_3D_Printing"
+}

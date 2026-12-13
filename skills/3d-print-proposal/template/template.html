@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%%TITLE%%</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{--bg:#f4f4f2;--ink:#161616;--dim:#6e6e6e;--line:#cfcfcc;--amb:#c2570c;
+  --fg:var(--ink);--muted:var(--dim);--accent:var(--ink);--surface:var(--bg);--unk:var(--amb);--unk-soft:transparent;--unk-line:var(--amb);--ok:var(--ink);
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--sans:"IBM Plex Sans",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--ink:#ececec;--dim:#9a9a9a;--line:#444;--amb:#ffb066;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1b1b;--ink:#ececec;--dim:#9a9a9a;--line:#444;--amb:#ffb066;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;position:relative;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:980px;margin:0 auto;padding:56px 24px 96px}
+[hidden]{display:none!important}
+h1{font:500 2.1rem/1.1 var(--sans);letter-spacing:-.01em;margin:0}
+.sub{color:var(--dim);margin:10px 0 28px}
+#theme{position:absolute;right:24px;top:20px;background:var(--bg);border:1px solid var(--line);color:var(--dim);font:.68rem var(--mono);letter-spacing:.1em;padding:4px 8px;cursor:pointer;text-transform:uppercase}
+
+/* hero: corner ticks like a drawing frame */
+.hero{margin:0;position:relative;line-height:0;padding:14px;border:1px solid var(--line)}
+.hero img{width:100%;height:auto;display:block;filter:grayscale(1) contrast(1.05);mix-blend-mode:multiply}
+:root[data-theme="dark"] .hero img{mix-blend-mode:normal;filter:grayscale(1) brightness(.85)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero img{mix-blend-mode:normal;filter:grayscale(1) brightness(.85)}}
+.tk{position:absolute;width:12px;height:12px;border:0 solid var(--ink)}
+.tl{left:0;top:0;border-width:1px 0 0 1px}.tr{right:0;top:0;border-width:1px 1px 0 0}.bl{left:0;bottom:0;border-width:0 0 1px 1px}.br{right:0;bottom:0;border-width:0 1px 1px 0}
+
+/* sections */
+section{margin-top:48px}
+h2{margin:0 0 16px;font:500 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:8px;display:flex;gap:16px;cursor:pointer;user-select:none}
+h2 span{color:var(--ink)} h2::after{content:"−";margin-left:auto;color:var(--dim)}
+section.collapsed h2::after{content:"+"} section.collapsed>:not(h2){display:none}
+
+/* summary */
+.tb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--ink)}
+.tb>div{padding:14px 16px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--line)}.tb>div:last-child{border:0}
+label{font:.66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.tb b{font:500 1.35rem var(--mono);white-space:nowrap}small{color:var(--dim);font-size:.75rem}
+
+/* parts viewer */
+.bar{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.bar button{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);font:.8rem var(--sans);padding:6px 10px;cursor:pointer}
+.bar button[aria-current="true"]{background:var(--ink);color:var(--bg)}
+.vtools{display:flex;gap:6px;align-items:center;margin-bottom:8px;font:.72rem var(--mono);color:var(--dim)}
+.vtools .seg button{background:none;border:1px solid var(--line);color:var(--dim);font:.72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;cursor:pointer}
+.vtools .seg button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
+.vtools .nav{margin-left:auto;display:flex;gap:8px;align-items:center}
+.vtools .nav button{background:none;border:1px solid var(--line);color:var(--ink);width:28px;height:28px;cursor:pointer}
+.stage{position:relative;height:340px;border:1px solid var(--line);touch-action:none}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.stage .fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:.85rem;padding:20px;text-align:center}
+.draw{border:1px solid var(--line);padding:14px;overflow-x:auto}
+.draw svg{width:100%;min-width:640px;height:auto;display:block}
+svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)} svg text.b{fill:var(--fg);font-weight:500}
+svg .dl{stroke:var(--muted);stroke-width:1;fill:none;marker-start:url(#ar);marker-end:url(#ar)}
+svg .ext{stroke:var(--muted);stroke-width:.6;stroke-dasharray:2 2;fill:none}
+svg .unk-box{fill:none;stroke:var(--unk);stroke-width:1.2;stroke-dasharray:4 2}
+svg text.unk-t,svg tspan.unk-t{fill:var(--unk);font-weight:500} svg tspan.ok-t{fill:var(--fg);font-weight:500}
+.cinfo{margin:10px 0 18px;display:flex;flex-direction:column;gap:2px}.cinfo .f{font:.74rem var(--mono);color:var(--dim)}
+
+/* tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{text-align:left;font:.66rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:8px 10px 8px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:nth-child(n+2){font-family:var(--mono);font-size:.82rem}
+td .v{display:block;font:.7rem var(--mono);color:var(--dim)}
+table.sel tr[data-i]{cursor:pointer} table.sel tr[data-i].on td{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+a.amb,.amb{color:var(--amb);text-decoration:none;font-family:var(--mono)} a.amb::before{content:"["}a.amb::after{content:"]"}
+tr.done td{color:var(--dim)}td.blank{border-bottom:1px dashed var(--dim);width:14%}
+.hw{margin:16px 0 0;font-size:.85rem;color:var(--dim)}.hw b{font:.66rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-right:12px;font-weight:500}
+.sub2{font:.66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:28px 0 6px}
+
+/* assembly */
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:20px}
+.steps li{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+.steps img{width:100%;display:block;border:1px solid var(--line);filter:grayscale(1)}
+:root[data-theme="dark"] .steps img{filter:grayscale(1) brightness(.8)}
+.steps b{font:500 .8rem var(--mono);color:var(--dim)}.steps p{margin:4px 0 0}
+footer{margin-top:64px;font:.7rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+@media(max-width:560px){.steps li{grid-template-columns:1fr}main{padding-inline:16px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="ar" viewBox="0 0 8 6" refX="8" refY="3" markerWidth="8" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 3 L0 6 z" fill="var(--muted)"/></marker>
+</defs></svg>
+<button id="theme" type="button">light / dark</button>
+<main>
+<header><h1>%%TITLE%%</h1><p class="sub">%%SUBTITLE%%</p></header>
+<figure class="hero"><img src="%%HERO%%" alt="%%TITLE%%, 3D render"><i class="tk tl"></i><i class="tk tr"></i><i class="tk bl"></i><i class="tk br"></i></figure>
+
+<section id="s-summary"><h2><span>01</span>Summary</h2>
+<div class="tb">%%TILES%%</div></section>
+
+<section id="s-parts"><h2><span>02</span>Parts</h2>
+<div class="bar" id="thumbs" role="tablist" aria-label="Printed parts"></div>
+<div class="vtools"><div class="seg" role="group" aria-label="View"><button type="button" id="b3d" aria-pressed="true">3D</button> <button type="button" id="bdr" aria-pressed="false">Drawing</button></div>
+  <div class="nav"><button type="button" id="prev" aria-label="Previous part">‹</button><span id="count"></span><button type="button" id="next" aria-label="Next part">›</button></div></div>
+<div class="stage" id="stage"><div class="fallback" id="fallback" hidden>3D view needs a connection to load three.js.</div></div>
+<div class="draw" id="draw" hidden></div>
+<div class="cinfo"><span id="cwhat"></span><span class="f" id="cfile"></span></div>
+<div class="scroll"><table class="sel" id="ctable"><thead><tr><th>Part</th><th>Qty</th><th>Size</th><th>Orientation</th></tr></thead><tbody>%%COMP_ROWS%%</tbody></table></div>
+<p class="hw"><b>Not printed</b>%%HW%%</p></section>
+
+<section id="s-assembly"><h2><span>03</span>Assembly</h2>
+<ol class="steps">%%STEPS%%</ol></section>
+
+<section id="s-open"><h2><span>04</span>Unknowns &amp; tests</h2>
+<div class="scroll"><table><thead><tr><th>§</th><th>Item</th><th>Assumed</th><th>Resolved by</th></tr></thead><tbody>%%OPEN_ROWS%%</tbody></table></div>
+%%TESTS%%</section>
+
+<section id="s-verify"><h2><span>05</span>Verification</h2>
+<div class="scroll"><table><thead><tr><th>Part</th><th>Check</th><th>Expect</th><th>Measured</th><th>Result</th></tr></thead><tbody>%%VERIFY_ROWS%%</tbody></table></div></section>
+<footer>Designed %%DATE%%</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const COMPS = %%COMP_JSON%%;
+const $ = id => document.getElementById(id);
+$('theme').onclick = () => { const r = document.documentElement, d = matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = (r.dataset.theme || (d ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark'; };
+
+let cur = 0, mode = '3d';
+const stage = $('stage');
+let renderer, scene, camera, mesh, cache = {}, az = 0.8, el = 0.45, dist = 3;
+function parseSTL(b64) {
+  const bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
+  for (let i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+  const dv = new DataView(u8.buffer), k = dv.getUint32(80, true), pos = new Float32Array(k * 9);
+  for (let t = 0; t < k; t++) for (let j = 0; j < 9; j++) pos[t * 9 + j] = dv.getFloat32(84 + t * 50 + 12 + j * 4, true);
+  return pos;
+}
+function initThree() {
+  if (!window.THREE) { $('fallback').hidden = false; return false; }
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setClearColor(0x000000, 0);
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+  scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 0.75));
+  const d = new THREE.DirectionalLight(0xffffff, 0.9); d.position.set(3, -4, 6); scene.add(d);
+  const d2 = new THREE.DirectionalLight(0xffffff, 0.35); d2.position.set(-4, 3, 2); scene.add(d2);
+  camera = new THREE.PerspectiveCamera(32, 1, 0.1, 5000); camera.up.set(0, 0, 1);
+  let drag = null; const cv = renderer.domElement;
+  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (!drag) return; az -= (e.clientX - drag[0]) * 0.01; el = Math.max(-1.45, Math.min(1.45, el + (e.clientY - drag[1]) * 0.01)); drag = [e.clientX, e.clientY]; });
+  cv.addEventListener('pointerup', () => { drag = null; cv.style.cursor = 'grab'; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(0.8, Math.min(8, dist * (1 + e.deltaY * 0.001))); }, { passive: false });
+  return true;
+}
+function loadMesh(i) {
+  if (mesh) scene.remove(mesh);
+  const c = COMPS[i];
+  if (!cache[i]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(parseSTL(c.stl64), 3)); g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere(); cache[i] = g; }
+  const g = cache[i], ctr = new THREE.Vector3(); g.boundingBox.getCenter(ctr);
+  mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8a8a8a, roughness: 0.6, metalness: 0.05, flatShading: true }));
+  mesh.position.copy(ctr).multiplyScalar(-1); scene.add(mesh);
+  dist = 3.0; az = 0.8; el = 0.45; mesh.userData.r = g.boundingSphere.radius;
+}
+function frame() {
+  requestAnimationFrame(frame);
+  if (mode !== '3d' || !renderer || !mesh) return;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (renderer.domElement.width !== w * renderer.getPixelRatio()) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  const r = mesh.userData.r * dist;
+  camera.position.set(r * Math.cos(el) * Math.cos(az), r * Math.cos(el) * Math.sin(az), r * Math.sin(el));
+  camera.lookAt(0, 0, 0); renderer.render(scene, camera);
+}
+function select(i) {
+  cur = (i + COMPS.length) % COMPS.length; const c = COMPS[cur];
+  $('count').textContent = (cur + 1) + ' / ' + COMPS.length;
+  $('cwhat').textContent = c.what; $('cfile').textContent = c.stl;
+  document.querySelectorAll('#thumbs button').forEach((b, k) => b.setAttribute('aria-current', k === cur));
+  document.querySelectorAll('#ctable tr[data-i]').forEach(r => r.classList.toggle('on', +r.dataset.i === cur));
+  if (renderer) loadMesh(cur);
+  $('draw').innerHTML = c.auto;
+}
+function setMode(m) { mode = m; $('b3d').setAttribute('aria-pressed', m === '3d'); $('bdr').setAttribute('aria-pressed', m === 'dr'); stage.hidden = m !== '3d'; $('draw').hidden = m !== 'dr'; }
+COMPS.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c.name.replace(/ with.*/, ''); b.onclick = () => select(i); $('thumbs').appendChild(b); });
+$('prev').onclick = () => select(cur - 1); $('next').onclick = () => select(cur + 1);
+$('b3d').onclick = () => setMode('3d'); $('bdr').onclick = () => setMode('dr');
+document.querySelectorAll('#ctable tr[data-i]').forEach(r => { r.onclick = () => select(+r.dataset.i); });
+document.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') select(cur - 1); if (e.key === 'ArrowRight') select(cur + 1); });
+document.querySelectorAll('section').forEach(s => { const h = s.querySelector('h2'); h.tabIndex = 0; h.onclick = () => s.classList.toggle('collapsed'); h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); } }; });
+const ok = initThree(); select(0); setMode('3d'); if (ok) frame();
+</script>
+</body>
+</html>

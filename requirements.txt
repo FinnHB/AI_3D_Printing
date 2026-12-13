@@ -1,0 +1,4 @@
+numpy        # ISO drawings (required)
+pillow       # image downscaling in the page build (recommended)
+trimesh      # print-expert STL inspection (recommended)
+cadquery     # parametric models (required to design)
